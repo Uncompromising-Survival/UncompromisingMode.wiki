@@ -61,21 +61,30 @@ Uncompromising Mode provides support for easily adding custom Webbed Creature co
 Webbed Creatures are defined in the global `COCOON_DEFS` , which has the follow table values: `CHARACTER` - for shrouded cocoons, `DEFAULT` - for standard cocoons, and `SHIPWRECKED` - for IA Shipwrecked integration.
 
 The key of these tables are the uppercase prefab of the entity inside the cocoon, and has 3 fields:
+
 `size` (int): a number of 0 to 2 - we recommend using the `COCOON_SIZE` global for readability. it has 3 values: `SMALL` (0), `MEDIUM` (1), `LARGE` (2) (NOTE: `CHARACTER` defaults this to `1` )
+
 `name` (str): the prefix name of the cocoon. We recommend re-using exising prefixes. (NOTE: `CHARACTER` defaults this to `"Shrouded"` )
+
 `loot` (table): A array table containing the loot entries
-    `prefab` (str|fn): The prefab name of the item. Or a function, with no arguments, that returns a string.
-    `amount` (int): The amount of items to drop. (Must be greater than 0.)
-    `chance` (float): The chance of the item dropping, as a float (0 - 1) 
-    `use_durability` (bool): For items with durability (finiteuses, fueled, perishable, armor), randomly sets the durability between 25%-100%
-    `lootfn` (fn): A function that runs when the item is dropped, with 2 arguments `inst` - the newly spawned item & `cocoon` - the cocoon that dropped the item.
+
+    prefab (str|fn): The prefab name of the item. Or a function, with no arguments, that returns a string.
+    amount (int): The amount of items to drop. (Must be greater than 0.)
+    `chance (float): The chance of the item dropping, as a float (0 - 1) 
+    use_durability (bool): For items with durability (finiteuses, fueled, perishable, armor), randomly sets the durability between 25%-100%
+    lootfn (fn): A function that runs when the item is dropped, with 2 arguments `inst` - the newly spawned item & `cocoon` - the cocoon that dropped the item.
 
   
 Additionally, we also provide some helper functions:
 `Item(prefab, count?, chance?, use_durability?, lootfn?): table` (str|fn, int, float, bool, fn): returns a loot entry table with default values for `count` (1), `chance` (1), `use_durability` (false) and `lootfn` (nil)
+
 `RandomItem(...): fn` : (str...): Returns a function that returns a random string from the provided strings, for example: `Item(RandomItem("redgem", "bluegem"))` 
-`AddCompatCharacterCocoon(modid, character, loot_pool)` : (str, str, table): Adds a cocoon for character `character` with loot `loot_pool` if mod of ID `modid` is enabled. `moid` being the mod's Workshop id. (e.g. 3484995444)
+
+`AddCompatCharacterCocoon(modid, character, loot_pool)` : (str, str, table): Adds a cocoon for character `character` with loot `loot_pool` if mod of ID 
+`modid` is enabled. `moid` being the mod's Workshop id. (e.g. 3484995444)
+
 `AddCocoon(creature, size, prefix, sw?)` : (str, int, str, bool): Adds a basic cocoon for creature `creature` with size `size` and prefix `prefix` . If `sw` then it adds it to SW cocoons instead. 
+
 `AddCharacterCocoon(character, loot_pool)` : (str, table): Adds a cocoon for character `character` with loot `loot_pool` .
 
 ```lua
@@ -119,10 +128,15 @@ Players automatically discover gems at tier `0` by simply observing them, and at
 
 Aside from the data management methods, there are a few useful ones:
 `AddNewGem(gem, tier)` : (str, int): Adds a gem `gem` with tier `tier` to `known_gems` if the previous tier is less than `tier` or nil.
+
 `SetGem(gem, tier)` : (str, int): Sets gem `gem` with tier `tier` to `known_gems` .
+
 `IsGemKnown(gem): boolean, int` : (str): Returns whether the gem is known, and the current known tier.
+
 `DebugClearKnownGems()` : Clears all known gem data.
+
 `DebugDumpKnownGems()` : Prints all known gem data.
+
 `DebugUnlockAllGems()` : Unlocks all gem data.
 
 Since the logbook is client-side, to access it from the server side, you will need to send clients an [RPC](https://kleiforums.com/forums/topic/122473-new-modding-rpcs-api/)
@@ -140,22 +154,31 @@ SendModRPCToClient(GetClientModRPC("UncompromisingSurvival", "LearnGemologyGem")
 
 Gemology Gems are defined in `GEM_DEFS` , with the key being the prefab name and the value being its definition values.
 `fns` (table): A table of all common gemology functions.
-    `onattack` (function(item, owner, target, tier)): A function that runs when a target is attacked with a weapon using this enchantment
-    `onupdate` (function(item, tier)): A function that runs every second.
-    `onapply` (function(item, tier)): A function that runs when the enchantment is added. Also runs on load.
-    `onremove` (function(item, tier)): A function that runs when the enchantment is removed.
-    `onwork` (function(item, owner, target, tier)): A function that runs when the item enchanted works (chopping, mining, etc)
-    `onequip` (function(item, owner, tier)): A function that runs when the item is equipped.
-    `onunequip` (function(item, owner, tier)): A function that runs when the item is unequipped.
+
+    onattack (function(item, owner, target, tier)): A function that runs when a target is attacked with a weapon using this enchantment
+    onupdate (function(item, tier)): A function that runs every second.
+    onapply (function(item, tier)): A function that runs when the enchantment is added. Also runs on load.
+    onremove (function(item, tier)): A function that runs when the enchantment is removed.
+    onwork (function(item, owner, target, tier)): A function that runs when the item enchanted works (chopping, mining, etc)
+    onequip (function(item, owner, tier)): A function that runs when the item is equipped.
+    onunequip (function(item, owner, tier)): A function that runs when the item is unequipped.
 
 `color` (table): RGB value of the gem's color in the UI. (Text/Durability border)
+
 `desc` (table): A table of strings for the description of each tier in the Scrapbook and Insight. Each index corresponds to the respective tier. Reminder that lua tables start at idx 1.
+
 `createprefab` (boolean): If true, will create a prefab.
+
 `build` (string): The prefab's anim build name. As well as being in the Scrapbook, it will be used as the anim build of the prefab if `createprefab` is true.
+
 `bank` (string): The prefab's anim bank name.   ^
+
 `anim` (string): The prefab's anim name.        ^
+
 `img` (string): The prefab's texture name WITH the file extension (.tex). Only for Scrapbook.
+
 `atlas` (string): The prefab's atlas name WITH the file extension (.xml). Only for Scrapbook.
+
 `post_fn` (function(inst)): A function that after the prefab is created if `createprefab` is true.
 
 Every Gem enchantable item has two fields called `volatile_gemology_data` and `persistent_gemology_data` , which holds any relevant data for gems. For example:
