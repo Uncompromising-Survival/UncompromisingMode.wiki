@@ -58,11 +58,11 @@ NOTE: FOR "ON THE ROCKS" v1.5+
 
 Uncompromising Mode provides support for easily adding custom Webbed Creature cocoons.
 
-Webbed Creatures are defined in the global `COCOON_DEFS` , which has the follow table values: `CHARACTER` - for shrouded cocoons, `DEFAULT` - for standard cocoons, and `SHIPWRECKED` - for IA Shipwrecked integration.
+Webbed Creatures are defined in the table `UMWebbedCreatureUtil`, returned `scripts/webbedcreatureloot.lua` , which has the follow table values: `CHARACTER` - for shrouded (character) cocoons, `DEFAULT` - for standard cocoons, and `SHIPWRECKED` - for IA Shipwrecked integration.
 
 The key of these tables are the uppercase prefab of the entity inside the cocoon, and has 3 fields:
 
-`size` (int): a number of 0 to 2 - we recommend using the `COCOON_SIZE` global for readability. it has 3 values: `SMALL` (0), `MEDIUM` (1), `LARGE` (2) (NOTE: `CHARACTER` defaults this to `1` )
+`size` (int): a number of 0 to 2 - we recommend using `UMWebbedCreatureUtil.COCOON_SIZE` for readability. it has 3 values: `SMALL` (0), `MEDIUM` (1), `LARGE` (2) (NOTE: `CHARACTER` defaults this to `1` )
 
 `name` (str): the prefix name of the cocoon. We recommend re-using exising prefixes. (NOTE: `CHARACTER` defaults this to `"Shrouded"` )
 
@@ -70,12 +70,13 @@ The key of these tables are the uppercase prefab of the entity inside the cocoon
 
     prefab (str|fn): The prefab name of the item. Or a function, with no arguments, that returns a string.
     amount (int): The amount of items to drop. (Must be greater than 0.)
-    `chance (float): The chance of the item dropping, as a float (0 - 1) 
+    chance (float): The chance of the item dropping, as a float (0 - 1) 
     use_durability (bool): For items with durability (finiteuses, fueled, perishable, armor), randomly sets the durability between 25%-100%
     lootfn (fn): A function that runs when the item is dropped, with 2 arguments `inst` - the newly spawned item & `cocoon` - the cocoon that dropped the item.
 
-  
-Additionally, we also provide some helper functions:
+
+
+Additionally, `UMWebbedCreatureUtil` also has some helper functions:
 `Item(prefab, count?, chance?, use_durability?, lootfn?): table` (str|fn, int, float, bool, fn): returns a loot entry table with default values for `count` (1), `chance` (1), `use_durability` (false) and `lootfn` (nil)
 
 `RandomItem(...): fn` : (str...): Returns a function that returns a random string from the provided strings, for example: `Item(RandomItem("redgem", "bluegem"))` 
@@ -92,10 +93,12 @@ Additionally, we also provide some helper functions:
 AddSimPostInit(function()
     --check if UM is enabled.
     if rawget(GLOBAL, UNCOMPROMISING_MODE) ~= nil then
-        require "webbedcreatureloot"
-
+        local UMWebbedCreatureUtil =require "webbedcreatureloot"
+        local Item = UMWebbedCreatureUtil.Item
+        local COCOON_SIZE = UMWebbedCreatureUtil.COCOON_SIZE
+        
         --add a new cocoon
-        AddCocoon("straw_beefalo", COCOON_SIZE.LARGE, "Hairy", {
+        UMWebbedCreatureUtil.AddCocoon("straw_beefalo", COCOON_SIZE.LARGE, "Hairy", {
             Item("cutgrass", 6),
             Item("cutgrass", 6, .5),
             Item("twigs", 6),
@@ -103,7 +106,7 @@ AddSimPostInit(function()
         })
 
         --add a new character cocoon
-        AddCharacterCocoon("wanana", {
+        UMWebbedCreatureUtil.AddCharacterCocoon("wanana", {
             Item("cave_banana", 6),
             Item(RandomItem("bananapop", "frozenbananadaiquiri"), 1, .75),
             Item("twigs", 6),
@@ -146,8 +149,6 @@ Uncompromising Mode provides with an RPC to unlock gems.
 --we encode the info as json because RPCs only take 1 argument to send and it cannot be a table, json encoding turns it into a string.
 SendModRPCToClient(GetClientModRPC("UncompromisingSurvival", "LearnGemologyGem"), sender_list, json.encode({ gem = gem_name, tier = 1 }))
 ```
-
-
 
 ***
 ## Gemology: Gem Definition
