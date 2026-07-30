@@ -58,7 +58,7 @@ NOTE: FOR "ON THE ROCKS" v1.5+
 
 Uncompromising Mode provides support for easily adding custom Webbed Creature cocoons.
 
-Webbed Creatures are defined in the table `UMWebbedCreatureUtil`, returned `scripts/webbedcreatureloot.lua` , which has the follow table values: `CHARACTER` - for shrouded (character) cocoons, `DEFAULT` - for standard cocoons, and `SHIPWRECKED` - for IA Shipwrecked integration.
+Webbed Creatures are defined in the table `UMWebbedCreatureUtil`, returned by `scripts/webbedcreatureloot.lua` , which has the follow table values: `CHARACTER` - for shrouded (character) cocoons, `DEFAULT` - for standard cocoons, and `SHIPWRECKED` - for IA Shipwrecked integration.
 
 The key of these tables are the uppercase prefab of the entity inside the cocoon, and has 3 fields:
 
