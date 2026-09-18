@@ -157,13 +157,14 @@ Gemology Gems are defined in `GEM_DEFS` , with the key being the prefab name and
 `fns` (table): A table of all common gemology functions.
 
     onattack (function(item, owner, target, tier)): A function that runs when a target is attacked with a weapon using this enchantment
+    onadjustdamage (function(item, damage, owner, target, tier, calncum)): A function that runs when the weapon component's `GetDamage` method on the item is called, getting the item's weapon function and doing stuff directly with it - `calcnum` ranges from `1` to `3`, each number being useful for avoiding specific damage multipliers: `1` - Before weapon damagetype bonus. `2` - After weapon damagetypebonus. `3` - After combat CalcDamage.
     onupdate (function(item, tier)): A function that runs every second.
     onapply (function(item, tier)): A function that runs when the enchantment is added. Also runs on load.
     onremove (function(item, tier)): A function that runs when the enchantment is removed.
     onwork (function(item, owner, target, tier)): A function that runs when the item enchanted works (chopping, mining, etc)
     onequip (function(item, owner, tier)): A function that runs when the item is equipped.
     onunequip (function(item, owner, tier)): A function that runs when the item is unequipped.
-
+    
 `color` (table): RGB value of the gem's color in the UI. (Text/Durability border)
 
 `desc` (table): A table of strings for the description of each tier in the Scrapbook and Insight. Each index corresponds to the respective tier. Reminder that lua tables start at idx 1.
@@ -200,7 +201,12 @@ To add a new gem, simply add it to the `GEM_DEFS` table. For prefab creation, ho
 Example:
 ```lua
 if rawget(GLOBAL, UNCOMPROMISING_MODE) ~= nil then
-    local GEM_DEFS = require("gemology_defs")
+    --gemology-related defs and fns are under the UMGemologyFns global.
+    --GEM_DEFS: the defs table
+    --DamageGem: Helper function to damage a gem's durability, with necessary safeguards.
+    --GEM_LOOKUP: A Key-Value table where the key a numerical representation of the index of a gem in GEM_DEFS, and the value is the key in GEM_DEFS.
+    local GEM_DEFS = UMGemologyFns.GEM_DEFS
+    local DamageGem = UMGemologyFns.DamageGem
 
     GEM_DEFS["awesome_gem"] = {
         fns = {
